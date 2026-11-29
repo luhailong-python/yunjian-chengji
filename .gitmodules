@@ -1,0 +1,12 @@
+[submodule "server"]
+	path = server
+	url = https://github.com/luhailong-python/yunjian-server.git
+	branch = main
+[submodule "client"]
+	path = client
+	url = https://github.com/luhailong-python/yunjian-client.git
+	branch = main
+[submodule "art"]
+	path = art
+	url = https://github.com/luhailong-python/OpenSC2K_20261026_061035.git
+	branch = main
