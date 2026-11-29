@@ -80,6 +80,18 @@ def main():
     ui_entries = []
     seen_ui = set()
 
+    def add_world(entry):
+        aid = entry["assetId"]
+        if aid not in seen_world:
+            world_entries.append(entry)
+            seen_world.add(aid)
+
+    def add_ui(entry):
+        uid = entry["id"]
+        if uid not in seen_ui:
+            ui_entries.append(entry)
+            seen_ui.add(uid)
+
     # 1. Standing buildings & nature (151 items)
     st = json.loads((art_root / "assets/world/standing/manifest.json").read_text(encoding="utf-8"))
     for a in st.get("assets", []):
@@ -95,7 +107,7 @@ def main():
         res_path = copy_asset(src, f"YunjianArt/world/standing/{aid}")
         px, py = compute_pivot_from_output(out, 0.5, 0.25)
         fp = a.get("footprint") or [1, 1]
-        world_entries.append({
+        add_world({
             "assetId": aid,
             "sourceName": a.get("sourceName", aid),
             "displayNameZh": a.get("sourceName", aid),
@@ -110,9 +122,8 @@ def main():
             "resourcePath": res_path,
             "sourceFile": out["file"],
         })
-        seen_world.add(aid)
 
-    # 2. Infrastructure & terrain (139 items)
+    # 2. Infrastructure, terrain & underground pipes/subways (139 items)
     inf = json.loads((art_root / "assets/world/infrastructure-final/manifest.json").read_text(encoding="utf-8"))
     for a in inf.get("assets", []):
         aid = a.get("assetId")
@@ -128,7 +139,7 @@ def main():
         res_path = copy_asset(src, f"YunjianArt/world/infra/{aid}")
         px, py = compute_pivot_from_output(out, 0.5, 0.5)
         fp = a.get("sourceFootprint") or [1, 1]
-        world_entries.append({
+        add_world({
             "assetId": aid,
             "sourceName": a.get("sourceName", aid),
             "displayNameZh": a.get("sourceName", aid),
@@ -143,7 +154,6 @@ def main():
             "resourcePath": res_path,
             "sourceFile": rel_file,
         })
-        seen_world.add(aid)
 
     # 3. Bridges, tunnels & highways (39 items)
     net = json.loads((art_root / "assets/world/networks/final-33-35/manifest.json").read_text(encoding="utf-8"))
@@ -171,7 +181,7 @@ def main():
             res_path = copy_asset(src, f"YunjianArt/world/bridges/{aid}")
             px, py = compute_pivot_from_output(out, 0.5, 0.3125)
             fp = a.get("footprint") or [1, 1]
-            world_entries.append({
+            add_world({
                 "assetId": aid,
                 "sourceName": a.get("sourceAssetId", aid),
                 "displayNameZh": aid,
@@ -186,14 +196,133 @@ def main():
                 "resourcePath": res_path,
                 "sourceFile": rel_file,
             })
-            seen_world.add(aid)
 
-    # 4. Common UI controls (51 items with exact 9-slice borders)
+    # 4. Zone ground surfaces (9 zones + xund-21) — prefer 256px medium match (PPU=128)
+    zs = json.loads((art_root / "assets/world/underground/surfaces-32/manifest.json").read_text(encoding="utf-8"))
+    for a in zs.get("assets", []):
+        aid = a.get("assetId")
+        if not aid:
+            continue
+        chosen = None
+        for o in a.get("outputs", []):
+            fn = o.get("file", "")
+            if "-256." in fn:
+                chosen = fn
+                break
+        if not chosen and a.get("outputs"):
+            chosen = a["outputs"][0].get("file")
+        if not chosen:
+            continue
+        src = art_root / chosen.replace("\\", "/")
+        if not src.is_file():
+            continue
+        ppu = 128.0 if "-256." in chosen else 256.0
+        res_path = copy_asset(src, f"YunjianArt/world/zones/{aid}")
+        add_world({
+            "assetId": aid,
+            "sourceName": aid,
+            "displayNameZh": aid,
+            "family": "zone-surface",
+            "category": "auxiliary",
+            "footprintW": 1, "footprintH": 1, "buildCost": 25,
+            "pivotX": 0.5, "pivotY": 0.5, "pixelsPerUnit": ppu,
+            "resourcePath": res_path,
+            "sourceFile": chosen,
+        })
+
+    # 5. Unpowered marker 386 + Served water ground 467 + Water flow animation frames (00..05)
+    pm = json.loads((art_root / "assets/world/power-markers/manifest.json").read_text(encoding="utf-8"))
+    pm_out = pick_tier_output(pm.get("outputs", []), tier)
+    if pm_out and pm_out.get("file"):
+        src = art_root / pm_out["file"].replace("\\", "/")
+        if src.is_file():
+            res_path = copy_asset(src, "YunjianArt/world/aux/unpowered-386")
+            px, py = compute_pivot_from_output(pm_out, 0.5, 0.5)
+            add_world({
+                "assetId": "unpowered-386",
+                "sourceName": "UNPOWERED_MARKER_386",
+                "displayNameZh": "断电告警",
+                "family": "auxiliary",
+                "category": "auxiliary",
+                "footprintW": 1, "footprintH": 1, "buildCost": 0,
+                "pivotX": px, "pivotY": py, "pixelsPerUnit": 128.0,
+                "resourcePath": res_path,
+                "sourceFile": pm_out["file"],
+            })
+
+    stf = json.loads((art_root / "assets/world/underground/states-final/manifest.json").read_text(encoding="utf-8"))
+    sg = stf.get("servedGround", {})
+    if isinstance(sg, dict) and sg.get("file"):
+        src = art_root / sg["file"].replace("\\", "/")
+        if src.is_file():
+            res_path = copy_asset(src, "YunjianArt/world/aux/served-ground467")
+            add_world({
+                "assetId": "served-ground467",
+                "sourceName": "SERVED_WATER_GROUND_467",
+                "displayNameZh": "供水覆盖",
+                "family": "auxiliary",
+                "category": "auxiliary",
+                "footprintW": 1, "footprintH": 1, "buildCost": 0,
+                "pivotX": 0.5, "pivotY": 0.5, "pixelsPerUnit": 256.0,
+                "resourcePath": res_path,
+                "sourceFile": sg["file"],
+            })
+
+    wf = json.loads((art_root / "assets/world/terrain/flow-final/manifest.json").read_text(encoding="utf-8"))
+    for idx, fr in enumerate(wf.get("sharedWaterFrames", {}).get("frames", [])[:6]):
+        rel = fr.get("file") if isinstance(fr, dict) else (fr if isinstance(fr, str) else "")
+        if not rel:
+            continue
+        src = art_root / rel.replace("\\", "/")
+        if src.is_file():
+            aid = f"water-flow-{idx:02d}"
+            res_path = copy_asset(src, f"YunjianArt/world/water/{aid}")
+            add_world({
+                "assetId": aid,
+                "sourceName": aid,
+                "displayNameZh": "水流帧",
+                "family": "water-flow",
+                "category": "auxiliary",
+                "footprintW": 1, "footprintH": 1, "buildCost": 0,
+                "pivotX": 0.5, "pivotY": 0.5, "pixelsPerUnit": 256.0,
+                "resourcePath": res_path,
+                "sourceFile": rel,
+            })
+
+    # 6. Dynamic motion / disaster / vehicle medium sprites (fire, smoke, tornado, explosion, dispatch, cars)
+    mot = json.loads((art_root / "assets/world/motion/manifest.json").read_text(encoding="utf-8"))
+    wanted_motion = {"fx-fire", "fx-smoke", "fx-tornado", "fx-explosion", "vehicle-dispatch", "vehicle-cars"}
+    for fam in mot.get("families", []):
+        fname = fam.get("family", "")
+        if fname not in wanted_motion:
+            continue
+        for fidx, fr in enumerate(fam.get("frames", [])):
+            tinfo = fr.get("tiers", {}).get("medium") or fr.get("tiers", {}).get("large")
+            if not isinstance(tinfo, dict) or not tinfo.get("file"):
+                continue
+            src = art_root / tinfo["file"].replace("\\", "/")
+            if not src.is_file():
+                continue
+            aid = f"{fname}-{fidx:02d}"
+            res_path = copy_asset(src, f"YunjianArt/world/motion/{aid}")
+            add_world({
+                "assetId": aid,
+                "sourceName": aid,
+                "displayNameZh": aid,
+                "family": fname,
+                "category": "motion",
+                "footprintW": 1, "footprintH": 1, "buildCost": 0,
+                "pivotX": 0.5, "pivotY": 0.25, "pixelsPerUnit": 128.0,
+                "resourcePath": res_path,
+                "sourceFile": tinfo["file"],
+            })
+
+    # 7. Common UI controls (51 items with exact 9-slice borders)
     cm = json.loads((art_root / "assets/common-manifest.json").read_text(encoding="utf-8"))
     for a in cm.get("assets", []):
         uid = a.get("id")
         rel_file = a.get("file")
-        if not uid or not rel_file or uid in seen_ui:
+        if not uid or not rel_file:
             continue
         src = art_root / rel_file.replace("\\", "/")
         if not src.is_file():
@@ -201,7 +330,7 @@ def main():
         res_path = copy_asset(src, f"YunjianArt/ui/common/{uid}")
         b = a.get("borderLeftBottomRightTop") or [0, 0, 0, 0]
         piv = a.get("pivot") or [0.5, 0.5]
-        ui_entries.append({
+        add_ui({
             "id": uid,
             "category": "common",
             "width": int(a.get("width", 0)),
@@ -215,20 +344,19 @@ def main():
             "resourcePath": res_path,
             "sourceFile": rel_file,
         })
-        seen_ui.add(uid)
 
-    # 5. 32 Toolbar Icons
+    # 8. 32 Toolbar Icons
     ic = json.loads((art_root / "assets/icons-manifest.json").read_text(encoding="utf-8"))
     for a in ic.get("icons", []):
         uid = a.get("id")
         rel_file = a.get("file")
-        if not uid or not rel_file or uid in seen_ui:
+        if not uid or not rel_file:
             continue
         src = art_root / rel_file.replace("\\", "/")
         if not src.is_file():
             continue
         res_path = copy_asset(src, f"YunjianArt/ui/icons/{uid}")
-        ui_entries.append({
+        add_ui({
             "id": uid,
             "category": "icon",
             "width": int(a.get("width", 384)),
@@ -238,20 +366,19 @@ def main():
             "resourcePath": res_path,
             "sourceFile": rel_file,
         })
-        seen_ui.add(uid)
 
-    # 6. Overlays (footprint_valid, footprint_invalid, tile_hover, etc.)
+    # 9. Overlays
     ov = json.loads((art_root / "assets/overlays-manifest.json").read_text(encoding="utf-8"))
     for a in ov.get("assets", []):
         uid = a.get("id")
         rel_file = a.get("file")
-        if not uid or not rel_file or uid in seen_ui:
+        if not uid or not rel_file:
             continue
         src = art_root / rel_file.replace("\\", "/")
         if not src.is_file():
             continue
         res_path = copy_asset(src, f"YunjianArt/ui/overlays/{uid}")
-        ui_entries.append({
+        add_ui({
             "id": uid,
             "category": "overlay",
             "width": int(a.get("width", 256)),
@@ -261,15 +388,12 @@ def main():
             "resourcePath": res_path,
             "sourceFile": rel_file,
         })
-        seen_ui.add(uid)
 
-    # 7. Backgrounds & Branding Logo
+    # 10. Backgrounds, Branding Logo & News Illustrations
     for bg_file in sorted((art_root / "assets/backgrounds").glob("*.png")):
         uid = bg_file.stem
-        if uid in seen_ui:
-            continue
         res_path = copy_asset(bg_file, f"YunjianArt/ui/backgrounds/{uid}")
-        ui_entries.append({
+        add_ui({
             "id": uid,
             "category": "background",
             "width": 1672, "height": 941,
@@ -278,19 +402,18 @@ def main():
             "resourcePath": res_path,
             "sourceFile": str(bg_file.relative_to(art_root)).replace("\\", "/"),
         })
-        seen_ui.add(uid)
 
     br = json.loads((art_root / "assets/branding/yunjian-chengji/manifest.json").read_text(encoding="utf-8"))
     for a in br.get("exports", []):
         uid = a.get("assetId")
         rel_file = a.get("file")
-        if not uid or not rel_file or uid in seen_ui:
+        if not uid or not rel_file:
             continue
         src = art_root / rel_file.replace("\\", "/")
         if not src.is_file():
             continue
         res_path = copy_asset(src, f"YunjianArt/ui/branding/{uid}")
-        ui_entries.append({
+        add_ui({
             "id": uid,
             "category": "branding",
             "width": int(a.get("width", 1024)),
@@ -300,9 +423,29 @@ def main():
             "resourcePath": res_path,
             "sourceFile": rel_file,
         })
-        seen_ui.add(uid)
 
-    # 8. Primary Chinese UI font (NotoSansSC-VF.ttf + OFL license)
+    # News & Event Illustrations (15 unique 390px illustrations)
+    npp = json.loads((art_root / "assets/illustrations/news-picture-policy.json").read_text(encoding="utf-8"))
+    for r in npp.get("newsStoryRoutes", []):
+        uid = r.get("assetId")
+        rel_file = r.get("file")
+        if not uid or not rel_file or uid in seen_ui:
+            continue
+        src = art_root / rel_file.replace("\\", "/")
+        if not src.is_file():
+            continue
+        res_path = copy_asset(src, f"YunjianArt/ui/illustrations/{uid}")
+        add_ui({
+            "id": uid,
+            "category": "illustration",
+            "width": 390, "height": 260,
+            "borderL": 0, "borderB": 0, "borderR": 0, "borderT": 0,
+            "pivotX": 0.5, "pivotY": 0.5,
+            "resourcePath": res_path,
+            "sourceFile": rel_file,
+        })
+
+    # 11. Primary Chinese UI font (NotoSansSC-VF.ttf + OFL license)
     for fn in ("NotoSansSC-VF.ttf", "Sans-OFL.txt"):
         src = art_root / "assets" / "fonts" / fn
         if src.is_file():
@@ -322,7 +465,7 @@ def main():
     CATALOG_OUT.write_text(json.dumps(catalog, ensure_ascii=False, indent=2), encoding="utf-8")
 
     total_bytes = sum(f.stat().st_size for f in ART_OUT_ROOT.rglob("*") if f.is_file())
-    print(f"[sync_art] DONE: {len(world_entries)} world assets + {len(ui_entries)} UI assets synced ({total_bytes/1024/1024:.1f} MB)")
+    print(f"[sync_art] DONE: {len(world_entries)} world/aux/motion assets + {len(ui_entries)} UI/illustration assets synced ({total_bytes/1024/1024:.1f} MB)")
     print(f"[sync_art] Catalog written to {CATALOG_OUT}")
 
 
