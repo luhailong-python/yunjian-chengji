@@ -445,7 +445,60 @@ def main():
             "sourceFile": rel_file,
         })
 
-    # 11. Primary Chinese UI font (NotoSansSC-VF.ttf + OFL license)
+    # 11. Multiplayer & Defense UI + Enemy frames (44 assets from assets/multiplayer-defense/manifest.json)
+    mp_manifest = art_root / "assets" / "multiplayer-defense" / "manifest.json"
+    if mp_manifest.is_file():
+        mp = json.loads(mp_manifest.read_text(encoding="utf-8"))
+        for w in mp.get("worldAssets", []):
+            aid = w.get("assetId")
+            rel_file = w.get("file")
+            if not aid or not rel_file:
+                continue
+            src = art_root / rel_file.replace("\\", "/")
+            if not src.is_file():
+                continue
+            piv = w.get("pivot") or [0.5, 0.08]
+            res_path = copy_asset(src, f"YunjianArt/world/defense/{aid}")
+            add_world({
+                "assetId": aid,
+                "sourceName": aid,
+                "displayNameZh": aid,
+                "family": w.get("family", "defense-enemy"),
+                "category": w.get("category", "defense-enemy"),
+                "footprintW": 1, "footprintH": 1, "buildCost": 0,
+                "pivotX": float(piv[0]), "pivotY": float(piv[1]),
+                "pixelsPerUnit": float(w.get("pixelsPerUnit", 128.0)),
+                "resourcePath": res_path,
+                "sourceFile": rel_file,
+            })
+        for u in mp.get("uiAssets", []):
+            uid = u.get("id")
+            rel_file = u.get("file")
+            if not uid or not rel_file:
+                continue
+            src = art_root / rel_file.replace("\\", "/")
+            if not src.is_file():
+                continue
+            b = u.get("borderLeftBottomRightTop") or [0, 0, 0, 0]
+            piv = u.get("pivot") or [0.5, 0.5]
+            sub_cat = u.get("category", "mp-ui")
+            res_path = copy_asset(src, f"YunjianArt/ui/{sub_cat}/{uid}")
+            add_ui({
+                "id": uid,
+                "category": sub_cat,
+                "width": int(u.get("width", 384)),
+                "height": int(u.get("height", 384)),
+                "borderL": int(b[0]) if len(b) == 4 else 0,
+                "borderB": int(b[1]) if len(b) == 4 else 0,
+                "borderR": int(b[2]) if len(b) == 4 else 0,
+                "borderT": int(b[3]) if len(b) == 4 else 0,
+                "pivotX": float(piv[0]) if len(piv) == 2 else 0.5,
+                "pivotY": float(piv[1]) if len(piv) == 2 else 0.5,
+                "resourcePath": res_path,
+                "sourceFile": rel_file,
+            })
+
+    # 12. Primary Chinese UI font (NotoSansSC-VF.ttf + OFL license)
     for fn in ("NotoSansSC-VF.ttf", "Sans-OFL.txt"):
         src = art_root / "assets" / "fonts" / fn
         if src.is_file():
