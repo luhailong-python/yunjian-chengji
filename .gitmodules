@@ -2,6 +2,10 @@
 	path = server
 	url = https://github.com/luhailong-python/yunjian-server.git
 	branch = main
+[submodule "battle"]
+	path = battle
+	url = https://github.com/luhailong-python/yunjian-battle.git
+	branch = main
 [submodule "client"]
 	path = client
 	url = https://github.com/luhailong-python/yunjian-client.git

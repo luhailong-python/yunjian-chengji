@@ -6,26 +6,28 @@
 
 | 目录 | 仓库 | 定位 |
 |---|---|---|
-| `server/` | [luhailong-python/yunjian-server](https://github.com/luhailong-python/yunjian-server) | Fork 自 [luyuan-cpp/xuanming-server-mmo](https://github.com/luyuan-cpp/xuanming-server-mmo)，保留上游底座便于随时合并上游严重 Bug 修复；新增完全独立的 Go 联机城建节点 `go/city_node`（**不依赖也不启动原回合制战斗服**） |
-| `client/` | [luhailong-python/yunjian-client](https://github.com/luhailong-python/yunjian-client) | **Unity `6000.6.0f1`** 跨平台客户端（HTTP + WebSocket + WebGL/微信小游戏 `.jslib` 桥接 + 等距 2.5D 城建渲染 + 道家纸面 UGUI + 自动美术导入器） |
-| `art/` | [luhailong-python/OpenSC2K_20261026_061035](https://github.com/luhailong-python/OpenSC2K_20261026_061035) | 精简运行期美术交付仓（~549 MiB，无 Git LFS，包含 329 世界资产 + UI 散件 + 图标 + 字体 + 交付清单） |
-| `scripts/` | 本仓内置 | 美术一键同步脚本 `sync_art_to_client.py` 与联调工具 |
-| `docs/` | 本仓内置 | 联调说明与 [Codex 新增美术需求规格书](docs/codex-art-requests.md) |
+| `server/` | [luhailong-python/yunjian-server](https://github.com/luhailong-python/yunjian-server) | 局外平台与多人城建服（Fork 自 [luyuan-cpp/xuanming-server-mmo](https://github.com/luyuan-cpp/xuanming-server-mmo)，`upstream` 低冲突同步上游修复，新增独立 `go/city_node` 零上游改动） |
+| `battle/` | [luhailong-python/yunjian-battle](https://github.com/luhailong-python/yunjian-battle) | **独立实时多人战斗服**（协同守城 + PvP 攻防演武，纯 Go 零外部依赖，完全脱离原回合制战斗服，经 HMAC 票据与平台服解耦对接） |
+| `client/` | [luhailong-python/yunjian-client](https://github.com/luhailong-python/yunjian-client) | **Unity `6000.6.0f1`** 全平台客户端（3 大运行时底座 + `IPlatformService` + 全小游戏/海外网页 `.jslib` 桥接 + 手柄焦点导航 + 539 张道家 Q 版与春节 UI 精灵） |
+| `art/` | [luhailong-python/OpenSC2K_20261026_061035](https://github.com/luhailong-python/OpenSC2K_20261026_061035) | 精简运行期美术交付仓（无 Git LFS，含城建/联机/守城与 13 张春节主题 UI 正式资产） |
+| `deploy/` | 本仓内置 | 双节点编排 [docker-compose.yml](deploy/docker-compose.yml)（相对路径，换机即用） |
+| `scripts/` | 本仓内置 | 美术一键同步 `sync_art_to_client.py` 与一键拉起双服 `start_local_servers.ps1` |
+| `docs/` | 本仓内置 | 策划案、全平台架构文档与 UI 交接归档 |
 
-## 快速启动
+## 快速启动（换电脑克隆即用）
 
-### 1. 同步美术到 Unity 客户端
+### 1. 克隆全套仓库并同步美术到客户端
 ```bash
+git clone --recurse-submodules https://github.com/luhailong-python/yunjian-chengji.git
+cd yunjian-chengji
 python scripts/sync_art_to_client.py medium
 ```
-然后在 Unity `6000.6.0f1` 打开 `client/`，点击菜单 **`云间城记 -> 1. Apply Imported Art Settings`**（已自动化配置过一次），打开 `Assets/Scenes/Main.unity` 即可运行。
 
-### 2. 启动独立多人城建服（无需原回合制战斗服）
-```bash
-cd server/go/city_node
-go run .
+### 2. 一键启动局外平台城建服 (:18080) + 独立多人战斗服 (:18081)
+```powershell
+pwsh scripts/start_local_servers.ps1
 ```
-默认监听 `http://127.0.0.1:18080`（HTTP API + `/ws/city` WebSocket，原生支持 PC / Android / iOS / WebGL / 微信小游戏）。
+或使用 Docker Compose：`docker compose -f deploy/docker-compose.yml up --build`。
 
 ### 3. 同步上游 `xuanming-server-mmo` 严重 Bug 修复
 ```bash
