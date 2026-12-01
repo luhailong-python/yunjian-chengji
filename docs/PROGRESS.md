@@ -1,0 +1,69 @@
+# 《云间城记》全栈开发进度与换机无缝接续手册
+
+> 本文档随主控仓 `yunjian-chengji` 持续追加维护；仓库内所有代码、脚本与配置均采用**仓库相对路径**，换电脑只需 `git clone --recurse-submodules` 即可直接开发、编译与联调。
+
+---
+
+## 一、环境依赖清单（新电脑前置）
+
+| 工具 | 推荐版本 | 用途 |
+| :--- | :--- | :--- |
+| Git | `>= 2.40` | 克隆主控仓及 4 个子模块（**全仓零 Git LFS**，无需额外 LFS 配额） |
+| Go | `>= 1.24` | 编译与运行局外平台服 `server/go/city_node` 及独立战斗服 `battle/`（纯标准库零第三方依赖） |
+| Python | `>= 3.10` | 运行 `scripts/sync_art_to_client.py` 同步运行时美术到客户端 |
+| Unity Editor | `6000.6.0f1`（或 Unity 6 系列） | 打开 `client/` 工程、打包 PC / Android / iOS / 鸿蒙 / WebGL / 小游戏 |
+| 可选：Docker / `protoc` | 任意近期稳定版 | 容器编排 `deploy/docker-compose.yml`、协议语法校验 |
+| 可选：本机 OpenAI Images API 密钥库 | `%LOCALAPPDATA%\DaoGameImageApi\` | 仅新增 AI 生图时配置，DPAPI 加密存在仓外（严禁写入仓库） |
+
+---
+
+## 二、新电脑一键拉取、同步与联调命令
+
+```bash
+# 1. 拉取主控仓及全部 4 个子模块（server / battle / client / art）
+git clone --recurse-submodules https://github.com/luhailong-python/yunjian-chengji.git
+cd yunjian-chengji
+
+# 2. 将运行时美术同步到客户端（539 张 medium 档精灵，client/.gitignore 自动隔离二进制）
+python scripts/sync_art_to_client.py medium
+
+# 3. 自动化回归测试（两套 Go 服务均纯标准库零外依）
+(cd server/go/city_node && go test -v ./...)
+(cd battle && go test -v ./...)
+
+# 4. 一键拉起双服（城建平台服 :18080 + 独立多人战斗服 :18081）
+pwsh scripts/start_local_servers.ps1
+# 或容器编排：
+docker compose -f deploy/docker-compose.yml up --build
+```
+
+客户端启动：使用 Unity 打开 `client/`，打开场景 `Assets/Scenes/Main.unity` 点击 Play（不启服时也可点「本地离线预览」直接体验全部城建、大地图、商贸、权限、协同守城与 PvP 演武及新春/经典一键换肤）。
+
+---
+
+## 三、开发进度流水账（按时间追加）
+
+### 2026-11-29 · 阶段零（建仓、美术零 LFS 瘦身与 V0.1 MVP）
+- 美术仓 `OpenSC2K_20261026_061035` 完成去重瘦身（由 4.78 GiB 压缩至 ~549 MiB 纯运行时资产，全仓零 Git LFS）。
+- 建立主控仓 `yunjian-chengji`、平台服 Fork `yunjian-server`（保留 `upstream -> luyuan-cpp/xuanming-server-mmo`）、客户端 `yunjian-client`。
+- 落地 `server/go/city_node` V0.1 与 Unity 客户端基础联机城建骨架。
+
+### 2026-11-29 · 阶段一（V2 深度多人城建模拟）
+- `server/go/city_node` 实现 4 向自动连格（道路/电线/地下水管）、供电 BFS 与地下供水 BFS、RCI 需求与自然成长、财政税率/债券、地形编辑、火灾/旋风与报刊事件；`go test` 双端 E2E 通过。
+- Unity 客户端接入地表/地下双视角（快捷键 `U`）、流动水体、断电告警、供水覆地、四模式热力小地图、财政预算与报刊插画弹窗（482 张精灵，0 Error / 0 Warning）。
+
+### 2026-11-30 · 阶段二（联机大区 + 独立实时多人战斗服 + 44 张联机守城新图）
+- 美术仓合入 44 张道家 Q 版联机与守城正式 PNG（`assets/multiplayer-defense/`，验收记录 `assets/multiplayer-defense/DELIVERY_QA.md`，提交 `423d785`）。
+- 平台服 `go/city_node` 新增城主防拆权限（`owner/builder/visitor` + 开放共建）、在线头像与同屏光标、`RegionWorldActor` 大区地图/繁荣榜/托管防双花跨城商贸/邻城驰援，以及 HMAC-SHA256 幂等战果结算接口。
+- 新建独立实时多人战斗服节点（支持 1–4 人协同守城 `coop_wave` + PvP 城主攻防演武 `pvp_duel`，零依赖上游旧回合制战斗服）。
+- 客户端完成 44/44 新图全接线，修复 `footprint_hover`，补齐路网车辆动画与 `range_ring` 覆盖圈（526 张精灵，0 Error / 0 Warning）。
+
+### 2026-11-30 · 阶段三（13 张道家 Q 版春节主题 UI 全量接入）
+- 美术仓合入 13 张春节主题 UI 焕新套件（`designs/yunjian-spring-festival-ui/`，提交 `0ae31a0`）。
+- 客户端 `TaoistUiFactory` 升级双主题实时无刷新切换（默认「新春主题」，顶栏一键切换「新春/经典」），完成 13/13 全部接线（含主/次按钮 `SpriteSwap` 按下态与精确九宫格切边，539 张精灵，0 Error / 0 Warning）。
+
+### 2026-12-01 · 阶段四（全主流热门平台底座 + 独立战斗服第 4 Submodule 拆分 + 零硬编码路径收口）
+- 客户端落地 **3 大运行时底座 + `IPlatformService` 适配层 + 主机预留**（桌面端 Steam/Steam Deck/WeGame/Epic/TapTap PC/itch.io、移动端 Android/iOS/鸿蒙 HarmonyOS NEXT、WebGL/WASM 国内外全小游戏 `wx/tt/ks/qq/bl/my/qg` + Discord/YouTube Playables/Poki/CrazyGames/Telegram、主机 Switch/PS5/Xbox 手柄焦点导航），8 套平台宏 Roslyn 编译 **0 Error / 0 Warning**，两份 `.jslib` 经 Node 语法校验通过，运行期 0 裸 TCP / 0 文件 IO。
+- 将独立战斗服正式拆分建仓为 `luhailong-python/yunjian-battle` 并纳入主控仓第 4 个 submodule `battle/`，从 `yunjian-server` 移除重复副本，补充根目录 `deploy/docker-compose.yml` 与 `scripts/start_local_servers.ps1`。
+- 双子模块连续 3 轮自动化测试全通过 + 真进程跨子模块联调 `LIVE_DUAL_SUBMODULE_OK`。
+- 清除 `scripts/sync_art_to_client.py` 最后一处本机盘符回退路径，改为环境变量 `YUNJIAN_ART_ROOT` + 仓库相对路径，确保换电脑零依赖无缝接续。

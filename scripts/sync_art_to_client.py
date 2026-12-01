@@ -1,14 +1,14 @@
 import datetime
 import json
+import os
 import pathlib
 import shutil
 import sys
 
 WORKSPACE = pathlib.Path(__file__).resolve().parent.parent
-ART_CANDIDATES = [
-    WORKSPACE / "art",
-    pathlib.Path(r"E:\work\image\OpenSC2K_20261026_061035"),
-]
+ART_CANDIDATES = [WORKSPACE / "art"]
+if os.environ.get("YUNJIAN_ART_ROOT"):
+    ART_CANDIDATES.append(pathlib.Path(os.environ["YUNJIAN_ART_ROOT"]))
 CLIENT_RES_ROOT = WORKSPACE / "client" / "Assets" / "Resources"
 ART_OUT_ROOT = CLIENT_RES_ROOT / "YunjianArt"
 CATALOG_OUT = CLIENT_RES_ROOT / "Yunjian" / "art-catalog.json"

@@ -61,4 +61,4 @@
 
 ## 本机研发导入备忘（非作图正文，严禁复制给异机 Codex）
 
-- 成图验收落入 `E:\work\image\OpenSC2K_20261026_061035\assets\spring-festival-ui\` 后，在 `scripts/sync_art_to_client.py` 增加 `spring-festival-ui` 导出段，由本地批处理配置九宫格边距并接入客户端「新春主题」一键换肤开关。
+- 成图验收已落入美术子模块 `art/designs/yunjian-spring-festival-ui/`（提交 `0ae31a0`），已接入 `scripts/sync_art_to_client.py` 导出并完成客户端 13/13 全量接线与「新春/经典」一键换肤。
