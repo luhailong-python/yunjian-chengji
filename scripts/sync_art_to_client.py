@@ -498,7 +498,41 @@ def main():
                 "sourceFile": rel_file,
             })
 
-    # 12. Primary Chinese UI font (NotoSansSC-VF.ttf + OFL license)
+    # 12. Spring Festival Taoist Q-version UI theme pack (13 PNGs in designs/yunjian-spring-festival-ui/)
+    sf_root = art_root / "designs" / "yunjian-spring-festival-ui"
+    if sf_root.is_dir():
+        sf_specs = [
+            ("spring_login_bg",               "backgrounds/spring_login_bg.png",               "spring-bg",      1920, 1080, [0, 0, 0, 0]),
+            ("spring_world_map_bg",           "backgrounds/spring_world_map_bg.png",           "spring-bg",      1920, 1080, [0, 0, 0, 0]),
+            ("spring_panel_main",             "panels/spring_panel_main.png",                  "spring-panel",   1546,  743, [97, 74, 97, 99]),
+            ("spring_top_bar",                "panels/spring_top_bar.png",                     "spring-panel",   1920,   96, [80, 0, 80, 0]),
+            ("spring_bottom_bar",             "panels/spring_bottom_bar.png",                  "spring-panel",   1920,  160, [80, 0, 80, 0]),
+            ("spring_btn_primary_normal",     "buttons/spring_btn_primary_normal.png",         "spring-button",   360,   96, [32, 0, 32, 0]),
+            ("spring_btn_primary_pressed",    "buttons/spring_btn_primary_pressed.png",        "spring-button",   360,   96, [32, 0, 32, 0]),
+            ("spring_btn_secondary_normal",   "buttons/spring_btn_secondary_normal.png",       "spring-button",   360,   96, [32, 0, 32, 0]),
+            ("spring_btn_secondary_pressed",  "buttons/spring_btn_secondary_pressed.png",      "spring-button",   360,   96, [32, 0, 32, 0]),
+            ("spring_treasury_badge",         "festive/spring_treasury_badge.png",             "spring-festive",  256,  256, [0, 0, 0, 0]),
+            ("spring_avatar_frame",           "festive/spring_avatar_frame.png",               "spring-festive",  384,  384, [0, 0, 0, 0]),
+            ("spring_news_header",            "festive/spring_news_header.png",                "spring-festive",  960,  140, [0, 0, 0, 0]),
+            ("spring_defense_victory_banner", "festive/spring_defense_victory_banner.png",     "spring-festive",  960,  240, [0, 0, 0, 0]),
+        ]
+        for uid, rel_sub, sub_cat, w, h, b in sf_specs:
+            src = sf_root / rel_sub
+            if not src.is_file():
+                continue
+            res_path = copy_asset(src, f"YunjianArt/ui/spring/{uid}")
+            add_ui({
+                "id": uid,
+                "category": sub_cat,
+                "width": w,
+                "height": h,
+                "borderL": b[0], "borderB": b[1], "borderR": b[2], "borderT": b[3],
+                "pivotX": 0.5, "pivotY": 0.5,
+                "resourcePath": res_path,
+                "sourceFile": f"designs/yunjian-spring-festival-ui/{rel_sub}",
+            })
+
+    # 13. Primary Chinese UI font (NotoSansSC-VF.ttf + OFL license)
     for fn in ("NotoSansSC-VF.ttf", "Sans-OFL.txt"):
         src = art_root / "assets" / "fonts" / fn
         if src.is_file():
