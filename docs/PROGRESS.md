@@ -67,3 +67,9 @@ docker compose -f deploy/docker-compose.yml up --build
 - 将独立战斗服正式拆分建仓为 `luhailong-python/yunjian-battle` 并纳入主控仓第 4 个 submodule `battle/`，从 `yunjian-server` 移除重复副本，补充根目录 `deploy/docker-compose.yml` 与 `scripts/start_local_servers.ps1`。
 - 双子模块连续 3 轮自动化测试全通过 + 真进程跨子模块联调 `LIVE_DUAL_SUBMODULE_OK`。
 - 清除 `scripts/sync_art_to_client.py` 最后一处本机盘符回退路径，改为环境变量 `YUNJIAN_ART_ROOT` + 仓库相对路径，确保换电脑零依赖无缝接续。
+
+### 2026-12-01 · 阶段五（不肝不氪良心商业化预留 + 深度玩法咬合 + 零包体手感打磨）
+- **局外平台服 (`server/go/city_node`)**：新增 `ProfileActor` 与 `fair_commerce.go`（全目录强校验 `ZeroPayToWin: true`、永不过期「云间游历」通行证、一次性永久免广告特权卡直通自愿激励视频、多人房主主题视觉共享）、城建→守城实时联动词条 `CityDefenseSynergy`、6 阶一次性城主里程碑（无每日任务）及邻城串门贴招财符 `/api/v1/world/charm`；3 轮自动化测试 + `go build` 全通过。
+- **独立多人战斗服 (`battle/`)**：新增 6 位房间邀请码（按码查房与直连）、房主主题共享、城建建筑联动词条接入（PvP 演武强制对称公平归一化）、水雷感电/水火灼烧元素联动、每波结束二选一随机道家祝福及 1 次纯自愿/免广告卡直通重随；连续 10 轮压测 0 抖动通过。
+- **跨平台客户端 (`client/`)**：`IPlatformService` 4 大底座与 `YunjianPlatformBridge.jslib` 补齐按端分层商业化策略（PC/主机买断+DLC、小游戏/移动纯自愿激励视频+永久免广告卡，全端强制禁止插屏广告）；新增 `FairCommercePanel`（里程碑/零数值外观铺/永不过期游历）与零包体五声音阶程序化音效+飘字组件 `YunjianAudioAndFeedback`；升级 `DefenseBattlePanel` / `DefenseBattleRenderer` / `WorldMapPanel`；9 套平台宏 Roslyn `-warnaserror+` 编译 **0 Error / 0 Warning**，双 `.jslib` 语法与纯净度检查全通过。
+- **双服真实联调**：真实编译双进程跑通跨子模块全链路 `LIVE_DUAL_E2E_FAIR_COMMERCE_OK`，沉淀设计文档 `docs/design/fair-monetization-and-retention.md`。
