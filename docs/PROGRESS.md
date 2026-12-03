@@ -73,3 +73,8 @@ docker compose -f deploy/docker-compose.yml up --build
 - **独立多人战斗服 (`battle/`)**：新增 6 位房间邀请码（按码查房与直连）、房主主题共享、城建建筑联动词条接入（PvP 演武强制对称公平归一化）、水雷感电/水火灼烧元素联动、每波结束二选一随机道家祝福及 1 次纯自愿/免广告卡直通重随；连续 10 轮压测 0 抖动通过。
 - **跨平台客户端 (`client/`)**：`IPlatformService` 4 大底座与 `YunjianPlatformBridge.jslib` 补齐按端分层商业化策略（PC/主机买断+DLC、小游戏/移动纯自愿激励视频+永久免广告卡，全端强制禁止插屏广告）；新增 `FairCommercePanel`（里程碑/零数值外观铺/永不过期游历）与零包体五声音阶程序化音效+飘字组件 `YunjianAudioAndFeedback`；升级 `DefenseBattlePanel` / `DefenseBattleRenderer` / `WorldMapPanel`；9 套平台宏 Roslyn `-warnaserror+` 编译 **0 Error / 0 Warning**，双 `.jslib` 语法与纯净度检查全通过。
 - **双服真实联调**：真实编译双进程跑通跨子模块全链路 `LIVE_DUAL_E2E_FAIR_COMMERCE_OK`，沉淀设计文档 `docs/design/fair-monetization-and-retention.md`。
+
+### 2026-12-02 · 阶段六（`combatBonus==0` 硬校验 + 组合包/赠礼/快捷表情 + 无尽模式/词缀/跳过祝福 + 场景 `EventSystem` 预挂）
+- **局外平台服 (`server/`)**：全目录与玩家档案强制校验 `combatBonus == 0`；新增 MVP 结算动作、聊天气泡、联机快捷表情包与 64 折全套外观组合包（`bundle_spring_full`）；新增好友纯外观赠礼 `POST /api/v1/profile/gift` 与城内快捷表情 `send_emote`；统一扁平 JSON 响应结构（无动态 map）；3 轮单测全通。
+- **独立战斗服 (`battle/`)**：新增 **无尽妖潮（`endless_wave`，支持 `withdraw_endless` 随时见好就收领奖）**、**房间词缀（`normal` / `wealth_rain` / `thunder_storm`）**、**跳过祝福换 +35 灵力（`skip_blessing`）**、**任意队友共享房间节庆视觉主题（`sharedThemeBy`）**与战局快捷表情；10 轮连续压测 0 抖动通过。
+- **跨平台客户端 (`client/`)**：`Main.unity` 与 `YunjianArtImporter.cs` 正式预挂 `EventSystem` + `StandaloneInputModule`；客户端全量接入无尽模式、词缀切换、跳过祝福、组合包折扣、好友纯外观赠礼与快捷表情；9 套运行时平台宏 + Unity Editor 脚本编译 **0 Error / 0 Warning**，双服真实 E2E `LIVE_DUAL_E2E_V2_PASS`（含双服 CORS `204` 预检验证）通过。

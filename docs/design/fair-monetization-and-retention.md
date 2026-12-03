@@ -7,8 +7,8 @@
 ## 一、四条玩家体验红线（代码级强制校验）
 
 1. **不像上班**：全项目零每日签到、零定点领体力、零限时一条龙活跃度、零赛季清零通行证；所有新手成长目标均为**一次性城主晋升里程碑**（6 阶，永久保留），游历通行证为**永不过期轨道**（`NeverExpiresPass: true`）。
-2. **不氪（零 Pay-to-Win）**：`server/go/city_node/internal/domain/fair_commerce.go` 强制每一项目录商品满足 `ZeroPayToWin: true`；任何外观/塔效皮肤/头像框/战旗均不提供伤害、血量或攻速数值；PvP 城主攻防演武在 `battle/` 内强制做对称公平归一化，杜绝城建规模或付费碾压。
-3. **随时玩、随时停（不肝）**：协同守城 5 波紧凑控制在 3–5 分钟，PvP 演武 90 秒短局博弈，无体力卡死限制，波次二选一祝福 6 秒无操作自动继续不卡队友，随时开黑或离线单人直玩。
+2. **不氪（零 Pay-to-Win）**：`server/go/city_node/internal/domain/fair_commerce.go` 强制每一项目录商品与玩家档案满足 **`CombatBonus == 0`（`combat_bonus == 0`）且 `ZeroPayToWin: true`**；任何外观/塔效皮肤/MVP 结算动作/聊天气泡/联机快捷表情包/组合包折扣/好友赠礼均不提供伤害、血量或攻速数值；PvP 城主攻防演武在 `battle/` 内强制做对称公平归一化，杜绝城建规模或付费碾压。
+3. **随时玩、随时停（不肝）**：协同守城 5 波紧凑控制在 3–5 分钟，PvP 演武 90 秒短局博弈，**无尽妖潮（`endless_wave`）支持随时撤离全额结算领奖**，无体力卡死限制，波次二选一祝福支持「选 / 重随 / 跳过换 +35 灵力」（6 秒无操作自动续波不卡队友）。
 4. **绝无强制插屏与误触广告**：`IPlatformService.Monetization.allowsForcedInterstitialAd` 全平台永久为 `false`；客户端纯净度巡检禁止出现 `createInterstitialAd`。
 
 ---
@@ -21,7 +21,7 @@
 | **主机端预留** | Switch / PS5 / Xbox Series | `BuyToPlayPlusDlc` | 买断制本体 + DLC 预留，0 广告 |
 | **WebGL / 小游戏** | 微信 / 抖音 / 快手 / QQ / B站 / 支付宝 / 厂商快游戏 / Discord / YouTube Playables / Poki / CrazyGames / Telegram | `FreeWithVoluntaryAdAndCosmetics` | 纯自愿激励视频（`blessing_reroll` / `cosmetic_coin_bonus` / `theme_trial_24h`）+ **一次性永久免广告特权卡**（`entitlement_ad_free_forever`，买断后所有自愿视频点直接跳过领奖） |
 | **原生移动端** | TapTap / 好游快爆 / B站 / 4399 / App Store / Google Play / 鸿蒙 NEXT | `FreeWithCosmeticsAndAdFree` | 免费体验全部玩法 + 0 数值外观直购 + 永久免广告特权卡 |
-| **全平台长期营收** | 全渠道统一 | `ProfileActor` + `FairCommercePanel` | 明码标价纯外观（招财迎春主题、五雷天师金印/醒狮爆竹塔效、招财金框、称号、入场战旗）+ **永不过期「云间游历」通行证** + **房主主题视觉共享裂变** |
+| **全平台长期营收** | 全渠道统一 | `ProfileActor` + `FairCommercePanel` | 明码标价纯外观（招财迎春主题、五雷天师金印/醒狮爆竹塔效、招财金框、称号、入场战旗、拱手 MVP 动作、祥云聊天气泡、道家快捷表情包与 64 折组合包）+ 好友纯外观赠礼（`/api/v1/profile/gift`）+ **永不过期「云间游历」通行证** + **任意队友房间主题视觉共享裂变** |
 
 ---
 
