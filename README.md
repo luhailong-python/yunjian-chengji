@@ -8,7 +8,7 @@
 |---|---|---|
 | `server/` | [luhailong-python/yunjian-server](https://github.com/luhailong-python/yunjian-server) | 局外平台与多人城建服（Fork 自 [luyuan-cpp/xuanming-server-mmo](https://github.com/luyuan-cpp/xuanming-server-mmo)，`upstream` 低冲突同步上游修复，新增独立 `go/city_node` 零上游改动） |
 | `battle/` | [luhailong-python/yunjian-battle](https://github.com/luhailong-python/yunjian-battle) | **独立实时多人战斗服**（协同守城 + PvP 攻防演武，纯 Go 零外部依赖，完全脱离原回合制战斗服，经 HMAC 票据与平台服解耦对接） |
-| `client/` | [luhailong-python/yunjian-client](https://github.com/luhailong-python/yunjian-client) | **Unity `6000.6.0f1`** 全平台客户端（3 大运行时底座 + `IPlatformService` + 全小游戏/海外网页 `.jslib` 桥接 + 手柄焦点导航 + 539 张道家 Q 版与春节 UI 精灵） |
+| `client/` | [luhailong-python/yunjian-client](https://github.com/luhailong-python/yunjian-client) | **Unity `7000.0.0a22`** 全平台客户端（3 大运行时底座 + `IPlatformService` + 全小游戏/海外网页 `.jslib` 桥接 + 手柄焦点导航 + 539 张道家 Q 版与春节 UI 精灵） |
 | `art/` | [luhailong-python/OpenSC2K_20261026_061035](https://github.com/luhailong-python/OpenSC2K_20261026_061035) | 精简运行期美术交付仓（无 Git LFS，含城建/联机/守城与 13 张春节主题 UI 正式资产） |
 | `deploy/` | 本仓内置 | 双节点编排 [docker-compose.yml](deploy/docker-compose.yml)（相对路径，换机即用） |
 | `scripts/` | 本仓内置 | 美术一键同步 `sync_art_to_client.py` 与一键拉起双服 `start_local_servers.ps1` |
