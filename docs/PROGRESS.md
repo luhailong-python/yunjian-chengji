@@ -11,7 +11,7 @@
 | Git | `>= 2.40` | 克隆主控仓及 4 个子模块（**全仓零 Git LFS**，无需额外 LFS 配额） |
 | Go | `>= 1.24` | 编译与运行局外平台服 `server/go/city_node` 及独立战斗服 `battle/`（纯标准库零第三方依赖） |
 | Python | `>= 3.10` | 运行 `scripts/sync_art_to_client.py` 同步运行时美术到客户端 |
-| Unity Editor | `6000.6.0f1`（或 Unity 6 系列） | 打开 `client/` 工程、打包 PC / Android / iOS / 鸿蒙 / WebGL / 小游戏 |
+| Unity Editor | `7000.0.0a22`（Unity 7 系列） | 打开 `client/` 工程、打包 PC / Android / iOS / 鸿蒙 / WebGL / 小游戏 |
 | 可选：Docker / `protoc` | 任意近期稳定版 | 容器编排 `deploy/docker-compose.yml`、协议语法校验 |
 | 可选：本机 OpenAI Images API 密钥库 | `%LOCALAPPDATA%\DaoGameImageApi\` | 仅新增 AI 生图时配置，DPAPI 加密存在仓外（严禁写入仓库） |
 
@@ -78,3 +78,8 @@ docker compose -f deploy/docker-compose.yml up --build
 - **局外平台服 (`server/`)**：全目录与玩家档案强制校验 `combatBonus == 0`；新增 MVP 结算动作、聊天气泡、联机快捷表情包与 64 折全套外观组合包（`bundle_spring_full`）；新增好友纯外观赠礼 `POST /api/v1/profile/gift` 与城内快捷表情 `send_emote`；统一扁平 JSON 响应结构（无动态 map）；3 轮单测全通。
 - **独立战斗服 (`battle/`)**：新增 **无尽妖潮（`endless_wave`，支持 `withdraw_endless` 随时见好就收领奖）**、**房间词缀（`normal` / `wealth_rain` / `thunder_storm`）**、**跳过祝福换 +35 灵力（`skip_blessing`）**、**任意队友共享房间节庆视觉主题（`sharedThemeBy`）**与战局快捷表情；10 轮连续压测 0 抖动通过。
 - **跨平台客户端 (`client/`)**：`Main.unity` 与 `YunjianArtImporter.cs` 正式预挂 `EventSystem` + `StandaloneInputModule`；客户端全量接入无尽模式、词缀切换、跳过祝福、组合包折扣、好友纯外观赠礼与快捷表情；9 套运行时平台宏 + Unity Editor 脚本编译 **0 Error / 0 Warning**，双服真实 E2E `LIVE_DUAL_E2E_V2_PASS`（含双服 CORS `204` 预检验证）通过。
+
+### 2026-12-05 · 阶段七（客户端原生升级 Unity 7 `7000.0.0a22` + 战斗服动态地址同步修复 + 5 仓全量推远端）
+- **Unity 7 原生升级 (`client/`)**：升级 `ProjectSettings/ProjectVersion.txt` 至 `7000.0.0a22 (dbac4d68c4de)`，更新 `Packages/manifest.json` 至 Unity 7 原生内置包（`com.unity.ugui: 7.0.0`），通过真机 Unity 7 batchmode 零错零警告编译并原生重建 `Main.unity`。
+- **联调修复**：修复 `DefenseBattlePanel.cs` 在登录动态下发战斗服地址后残留默认 `:18081` 的问题；补充忽略 `server/go/city_node/data/` 与 `client/ProjectSettings/PackageManagerSettings.asset`。
+- **全仓同步**：`art` / `server` / `battle` / `client` 及主控仓全部推上 `luhailong-python` 远端 `main` 并核验 SHA 一致。
