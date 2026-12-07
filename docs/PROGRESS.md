@@ -83,3 +83,8 @@ docker compose -f deploy/docker-compose.yml up --build
 - **Unity 7 原生升级 (`client/`)**：升级 `ProjectSettings/ProjectVersion.txt` 至 `7000.0.0a22 (dbac4d68c4de)`，更新 `Packages/manifest.json` 至 Unity 7 原生内置包（`com.unity.ugui: 7.0.0`），通过真机 Unity 7 batchmode 零错零警告编译并原生重建 `Main.unity`。
 - **联调修复**：修复 `DefenseBattlePanel.cs` 在登录动态下发战斗服地址后残留默认 `:18081` 的问题；补充忽略 `server/go/city_node/data/` 与 `client/ProjectSettings/PackageManagerSettings.asset`。
 - **全仓同步**：`art` / `server` / `battle` / `client` 及主控仓全部推上 `luhailong-python` 远端 `main` 并核验 SHA 一致。
+
+### 2026-12-07 · 阶段八（借鉴 `xuanming` 落地「技能阵法/公平秒排/周常天象与多季追忆」不肝不氪升级）
+- **独立战斗服 (`battle/`)**：新增 5 套免费道家护城阵法（天覆/地载/风扬/云垂/虎翼 + PvP 5% 轻克制）、5 枚机制改造型五行奇策祝福（溅射/传染/回响/破盾焚天/危急玄盾）、全服确定性周常五行天象词缀（UTC+8 周一 05:00 自动轮换）、按参战人数动态缩放怪潮、一键秒排与开放中途补位（`/api/v1/defense/quickmatch`）、PvP 逐级放宽分差（±100/±200/±300 硬上限防炸鱼）、PvP 15 秒同步暗 Ban（基础三塔永久豁免）与残局体面投降，以及「瑞兽迎春」3 波节庆模式（年兽重踏预警 + 结界/集火破招）；5 轮全套测试 0 抖动通过。
+- **局外平台服 (`server/go/city_node`)**：新增 5 季 28 天无限自动循环（`GET /api/v1/season/current`）、12 点无日上限轻进度 + 满级溢出免费「往季永久徽章追忆」（`POST /api/v1/profile/season/recall`，消除绝版焦虑）、瑞兽迎春 3 胜无体力永久徽章，以及纯自愿激励视频 3 周滚存蓄水池（每周 +14、封顶 42、抗时钟回拨、零每日打卡清零）；3 轮全套测试通过，零修改上游核心文件。
+- **Unity 7 客户端 (`client/`)**：全量接入周常天象提示、一键秒排/瑞兽迎春入口、5 套免费阵法切换、年兽重踏预警横幅、PvP 暗 Ban 条与体面投降、往季徽章追忆目标切换与 3 周滚存池显示；4 平台宏（Windows/WebGL/Android/iOS）Unity 7 Roslyn `-warnaserror+` 编译 **0 Error / 0 Warning**。
