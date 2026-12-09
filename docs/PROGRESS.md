@@ -88,3 +88,12 @@ docker compose -f deploy/docker-compose.yml up --build
 - **独立战斗服 (`battle/`)**：新增 5 套免费道家护城阵法（天覆/地载/风扬/云垂/虎翼 + PvP 5% 轻克制）、5 枚机制改造型五行奇策祝福（溅射/传染/回响/破盾焚天/危急玄盾）、全服确定性周常五行天象词缀（UTC+8 周一 05:00 自动轮换）、按参战人数动态缩放怪潮、一键秒排与开放中途补位（`/api/v1/defense/quickmatch`）、PvP 逐级放宽分差（±100/±200/±300 硬上限防炸鱼）、PvP 15 秒同步暗 Ban（基础三塔永久豁免）与残局体面投降，以及「瑞兽迎春」3 波节庆模式（年兽重踏预警 + 结界/集火破招）；5 轮全套测试 0 抖动通过。
 - **局外平台服 (`server/go/city_node`)**：新增 5 季 28 天无限自动循环（`GET /api/v1/season/current`）、12 点无日上限轻进度 + 满级溢出免费「往季永久徽章追忆」（`POST /api/v1/profile/season/recall`，消除绝版焦虑）、瑞兽迎春 3 胜无体力永久徽章，以及纯自愿激励视频 3 周滚存蓄水池（每周 +14、封顶 42、抗时钟回拨、零每日打卡清零）；3 轮全套测试通过，零修改上游核心文件。
 - **Unity 7 客户端 (`client/`)**：全量接入周常天象提示、一键秒排/瑞兽迎春入口、5 套免费阵法切换、年兽重踏预警横幅、PvP 暗 Ban 条与体面投降、往季徽章追忆目标切换与 3 周滚存池显示；4 平台宏（Windows/WebGL/Android/iOS）Unity 7 Roslyn `-warnaserror+` 编译 **0 Error / 0 Warning**。
+
+### 2026-12-08 · 阶段九（真·城建即战场 × 借鉴 `xuanming` V2 良心拉收货架 × 千城演阵坊全栈闭环）
+- **策划设计落盘**：新增 [yunjian-stage9-city-battlefield-and-fair-revenue.md](planning/yunjian-stage9-city-battlefield-and-fair-revenue.md)，打穿“城建路网/阵眼直连守城战场”差异化王牌与 0 数值可持续拉收体系。
+- **局外平台服 (`server/go/city_node`, `v0.5.0`)**：
+  - 新增 `internal/sim/defense_topology.go`：4-邻接 BFS 真实道路连通寻路（保真拐点直通城主府）+ 城池电厂/水坊/地标实体阵眼提取 + 「烟火旺街」邻接彩蛋（住宅 2 格内同邻商肆与游园额外添税并登报）；
+  - 新增 `internal/domain/commerce_v2.go` 与升级 `ProfileActor`：5 本永不绝版游历书架（单本注经 + 满级自动顺延 + 0 消耗切书，卷一 6 阶免费轨不再送穿主推春节主题）、Steam 式按缺口 8.5 折动态补齐包（报价防呆）、城池沙盘/奇观/舞狮花车/夜市花灯/八卦阵纹/御剑光标 0 数值外观、城池地契（免费 2 座扩至 6 座）与蓝图整理扩容、Steam 开山城主创始支持者 DLC、好友赠礼防重复送与渠道退款精准收回闸（`POST /api/v1/profile/gift/revoke`）、无版号小游戏物理隐藏真钱/赠礼合规策略及 2 项按需自愿激励（`city_quick_repair` 灾后一键快修 / `endless_clutch_shield` 单人无尽续命盾）；
+  - 新增 `WorkshopActor`：「全城同乐」主城社交灵灯/烟花/仙茶席（单城并发上限 5 场 + 登《云间日报》头版 + 账号周封顶 300 纪念币防蹲点）与「千城演阵坊」UGC 城防考题（6 位分享码 + 作者亲自验题 HMAC 自动转正上架 + 最少灵力纪录 + 通关幂等点赞）；3 轮全套 `go test` 零抖动通过，零改上游核心文件。
+- **独立战斗服 (`battle/`, `v0.4.0`)**：接入城池实体阵眼共鸣（电厂旁雷塔 +20% 伤、水坊旁寒水塔缓速 +35% 且扩冰圈、地标旁离火塔射程 +0.6/伤 +15%；PvP 模式强制清空城建阵眼保障绝对公平）、八卦大阵纹纯视觉透传、以及 `puzzle_challenge` 公平考题与自证通关 HMAC 结算回传；3 轮全套 `go test` 全通过。
+- **Unity 7 客户端 (`client/`)**：`CityMapState` 升级同构 4-邻接 BFS 真实路网与实体阵眼提取；`DefenseBattleRenderer` 渲染三色城建阵眼共鸣环、核心八卦阵纹与共鸣塔高亮；`FairCommercePanel` 接入 5 本游历书架、8.5 折按缺口补齐包、全城同乐灵灯、自愿灾后快修与无版号合规隐藏闸；`DefenseBattlePanel` 接入千城演阵坊一键固化验题、6 位码挑战与点赞；Unity 7 (`7000.0.0a22`) Roslyn `-warnaserror+` 4 平台宏（Windows/WebGL/Android/iOS）全部 **0 Error / 0 Warning**，双服真进程跨子模块 E2E `LIVE_DUAL_E2E_STAGE9_PASS` 通过。
