@@ -97,3 +97,21 @@ docker compose -f deploy/docker-compose.yml up --build
   - 新增 `WorkshopActor`：「全城同乐」主城社交灵灯/烟花/仙茶席（单城并发上限 5 场 + 登《云间日报》头版 + 账号周封顶 300 纪念币防蹲点）与「千城演阵坊」UGC 城防考题（6 位分享码 + 作者亲自验题 HMAC 自动转正上架 + 最少灵力纪录 + 通关幂等点赞）；3 轮全套 `go test` 零抖动通过，零改上游核心文件。
 - **独立战斗服 (`battle/`, `v0.4.0`)**：接入城池实体阵眼共鸣（电厂旁雷塔 +20% 伤、水坊旁寒水塔缓速 +35% 且扩冰圈、地标旁离火塔射程 +0.6/伤 +15%；PvP 模式强制清空城建阵眼保障绝对公平）、八卦大阵纹纯视觉透传、以及 `puzzle_challenge` 公平考题与自证通关 HMAC 结算回传；3 轮全套 `go test` 全通过。
 - **Unity 7 客户端 (`client/`)**：`CityMapState` 升级同构 4-邻接 BFS 真实路网与实体阵眼提取；`DefenseBattleRenderer` 渲染三色城建阵眼共鸣环、核心八卦阵纹与共鸣塔高亮；`FairCommercePanel` 接入 5 本游历书架、8.5 折按缺口补齐包、全城同乐灵灯、自愿灾后快修与无版号合规隐藏闸；`DefenseBattlePanel` 接入千城演阵坊一键固化验题、6 位码挑战与点赞；Unity 7 (`7000.0.0a22`) Roslyn `-warnaserror+` 4 平台宏（Windows/WebGL/Android/iOS）全部 **0 Error / 0 Warning**，双服真进程跨子模块 E2E `LIVE_DUAL_E2E_STAGE9_PASS` 通过。
+
+
+## 阶段补强：五维度深度审计与优化落地（结合 38 仓 GameDev Skills）
+
+- **审计报告**：已新增 [docs/planning/yunjian-five-dimension-optimization-report.md](docs/planning/yunjian-five-dimension-optimization-report.md)（P0/P1/P2 分级与已验证/待实测边界说明）。
+- **代码、联机安全与存档可靠性**：
+  - `server/go/city_node/internal/server/json_limit.go` & `http_server.go`：全量 JSON POST 接口统一接入 `1 MiB` `http.MaxBytesReader` 限流并在 `handleProfileRevokeGift` 强制校验原赠礼方身份。
+  - `server/go/city_node/internal/actor/profile_actor.go` & `workshop_actor.go`：收紧外观解锁来源枚举与考题仅作者验题转正，分享码增加碰撞重试；双档案落盘均切至 `SchemaVersion=1` + `Sync` + `.bak` 自动轮转备份与向后兼容恢复。
+  - `server/go/city_node/internal/store/file_store.go` & `domain/models.go`：城池快照接入 `SchemaVersion=1`、`WriteFileAtomic` / `ReadFileWithBackup` 备份回退及单城坏档容错跳过（不阻塞其余城池加载）。
+  - `server/go/city_node/internal/actor/city_actor.go`：修复 `PowerProduced == PowerDemand` 时错阻 RCI 生长的 `<=` 缺陷；区格遍历排序确定性化；`O(1)` 供水查找并减少单 Tick 重复重算；接通 `FundingServices` / `FundingTransport` 维护联动与拆除 30% 返还 / 极端赤字救济下限。
+  - `battle/internal/actor/defense_actor.go` & `sim/strategy.go`：对局结束后停止模拟 Ticker 并在 `DefenseHub` 惰性回收超时空房；微调火塔伤害/射速/溅射范围保持与雷塔定位互补。
+- **客户端性能、相机、光影、音频与 UI/UX**：
+  - `client/Assets/Scripts/Yunjian/Platform/WebMiniGamePlatformService.cs`：修正 WebGL `_malloc` 字符串返回值签名由 `IntPtr` 改为 `string` 消除堆泄漏；`YunjianArtImporter.cs` 移除 WebGL 强制 `ASTC_6x6` 覆写。
+  - `client/Assets/Scripts/Yunjian/World/CityWorldRenderer.cs` & `MinimapPanel.cs`：地下管网/供水/断电/灾情节点对象池化、脏标记缓存 `_roadCoords`、按色缓存占位精灵、复用小地图像素缓存并修正小地图点击调用 `PanToGrid`。
+  - `client/Assets/Scripts/Yunjian/Camera/IsometricCameraController.cs`：加入帧率无关指数缩放/拖拽惯性、鼠标光标锚定缩放与棋盘边界钳制。
+  - `client/Assets/Scripts/Yunjian/World/YunjianAtmosphereController.cs` & `Core/YunjianAudioAndFeedback.cs`：新增零后处理轻量化昼夜与节庆氛围循环；拆出 `Master/SFX/Ambience/UI` 四音频总线（平方曲线映射 + 静音/偏好持久化）及微风五声环境循环，并修复世界飘字 `TextMesh` 中文字体绑定。
+  - `client/Assets/Scripts/Yunjian/UI/YunjianUiController.cs`、`SafeAreaFitter.cs`、`Platform/GamepadNavigationController.cs`：工具栏改横滑 `ScrollRect` 并展示建造成本角标；顶部动态统计拆入独立子 `Canvas`；完善分辨率/平台安全区变更检测与最顶层弹窗手柄焦点隔离。
+  - `client/Assets/Editor/YunjianSpriteAtlasPrebuild.cs` & `WebOptimizer.cs`：新增构建期 `SpriteAtlasAsset` V2 自动合批预设与 WebGL Brotli/裁剪/包体巡检工具。
