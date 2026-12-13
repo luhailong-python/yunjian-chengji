@@ -1,0 +1,62 @@
+# 《云间城记》生产环境 Caddy 反向代理与自动 HTTPS/TLS 配置
+# 依赖环境变量：YUNJIAN_DOMAIN（如 play.yunjian.example.com）
+
+{$YUNJIAN_DOMAIN} {
+	# 基础安全响应头（? 前缀避免与后端已有响应头重复）
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		?X-Content-Type-Options "nosniff"
+		?X-Frame-Options "DENY"
+		?Referrer-Policy "no-referrer"
+	}
+
+	# 1. 独立实时多人战斗服（HTTP + WSS）
+	@defense path /api/v1/defense/* /ws/defense
+	handle @defense {
+		reverse_proxy yunjian-battle:18081 {
+			transport http {
+				read_timeout 3600s
+				write_timeout 3600s
+			}
+		}
+	}
+
+	# 2. 城建与平台服（HTTP + WSS + 健康检查）
+	@city path /api/* /ws/city /healthz
+	handle @city {
+		reverse_proxy yunjian-city-node:18080 {
+			transport http {
+				read_timeout 3600s
+				write_timeout 3600s
+			}
+		}
+	}
+
+	# 3. Unity WebGL 静态资源（支持 .br / .gz 预压缩与 .wasm MIME）
+	handle {
+		root * /srv/webgl
+
+		@br path *.br
+		header @br Content-Encoding br
+
+		@gz path *.gz
+		header @gz Content-Encoding gzip
+
+		@wasm path *.wasm *.wasm.br *.wasm.gz
+		header @wasm Content-Type application/wasm
+
+		@js_comp path *.js.br *.js.gz
+		header @js_comp Content-Type application/javascript
+
+		@data_comp path *.data.br *.data.gz
+		header @data_comp Content-Type application/octet-stream
+
+		@html path / *.html
+		header @html Cache-Control "no-cache, must-revalidate"
+
+		@webgl_immutable path /Build/* /StreamingAssets/* *.wasm *.wasm.br *.wasm.gz *.data.br *.data.gz *.js.br *.js.gz
+		header @webgl_immutable Cache-Control "public, max-age=31536000, immutable"
+
+		file_server
+	}
+}

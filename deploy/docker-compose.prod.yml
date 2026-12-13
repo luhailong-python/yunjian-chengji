@@ -1,0 +1,140 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  # 城建与平台服（仅容器内网暴露，由 Caddy/Nginx 统一终结 TLS）
+  yunjian-city-node:
+    build:
+      context: ../server/go/city_node
+      dockerfile: Dockerfile
+    container_name: yunjian-city-node
+    expose:
+      - "18080"
+    environment:
+      YUNJIAN_ENV: production
+      YUNJIAN_STRICT_PAYMENT: ${YUNJIAN_STRICT_PAYMENT:-true}
+      YUNJIAN_TRUST_PROXY: ${YUNJIAN_TRUST_PROXY:-true}
+      YUNJIAN_CORS_ORIGINS: ${YUNJIAN_CORS_ORIGINS:?YUNJIAN_CORS_ORIGINS is required}
+      YUNJIAN_RATE_LIMIT_RPS: ${YUNJIAN_RATE_LIMIT_RPS:-60}
+      YUNJIAN_RATE_LIMIT_BURST: ${YUNJIAN_RATE_LIMIT_BURST:-120}
+      CITY_NODE_LISTEN: ":18080"
+      CITY_NODE_DATA_DIR: /data/cities
+      DEFENSE_NODE_URL: https://${YUNJIAN_DOMAIN:?YUNJIAN_DOMAIN is required}
+      CITY_NODE_TOKEN_SECRET: ${CITY_NODE_TOKEN_SECRET:?CITY_NODE_TOKEN_SECRET is required}
+      # 渠道登录与官方支付校验环境变量（按需在 .env.prod 填写，严禁写死明文密钥）
+      WECHAT_APP_ID: ${WECHAT_APP_ID:-}
+      WECHAT_APP_SECRET: ${WECHAT_APP_SECRET:-}
+      WECHAT_MCH_ID: ${WECHAT_MCH_ID:-}
+      WECHAT_PAY_API_V3_KEY: ${WECHAT_PAY_API_V3_KEY:-}
+      DOUYIN_APP_ID: ${DOUYIN_APP_ID:-}
+      DOUYIN_APP_SECRET: ${DOUYIN_APP_SECRET:-}
+      DOUYIN_PAY_SALT: ${DOUYIN_PAY_SALT:-}
+      STEAM_APP_ID: ${STEAM_APP_ID:-}
+      STEAM_WEB_API_KEY: ${STEAM_WEB_API_KEY:-}
+      APPLE_IAP_BUNDLE_ID: ${APPLE_IAP_BUNDLE_ID:-}
+      APPLE_IAP_SHARED_SECRET: ${APPLE_IAP_SHARED_SECRET:-}
+      GOOGLE_PLAY_PACKAGE_NAME: ${GOOGLE_PLAY_PACKAGE_NAME:-}
+      GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:-}
+    volumes:
+      - yunjian_city_data:/data/cities
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:18080/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging: *default-logging
+    restart: unless-stopped
+
+  # 独立实时多人战斗服
+  yunjian-battle:
+    build:
+      context: ../battle
+      dockerfile: Dockerfile
+    container_name: yunjian-battle
+    expose:
+      - "18081"
+    environment:
+      YUNJIAN_ENV: production
+      YUNJIAN_TRUST_PROXY: ${YUNJIAN_TRUST_PROXY:-true}
+      YUNJIAN_CORS_ORIGINS: ${YUNJIAN_CORS_ORIGINS:?YUNJIAN_CORS_ORIGINS is required}
+      YUNJIAN_RATE_LIMIT_RPS: ${YUNJIAN_RATE_LIMIT_RPS:-60}
+      YUNJIAN_RATE_LIMIT_BURST: ${YUNJIAN_RATE_LIMIT_BURST:-120}
+      DEFENSE_NODE_LISTEN: ":18081"
+      DEFENSE_PUBLIC_WS_URL: wss://${YUNJIAN_DOMAIN:?YUNJIAN_DOMAIN is required}/ws/defense
+      CITY_NODE_URL: http://yunjian-city-node:18080
+      CITY_NODE_TOKEN_SECRET: ${CITY_NODE_TOKEN_SECRET:?CITY_NODE_TOKEN_SECRET is required}
+    depends_on:
+      yunjian-city-node:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:18081/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging: *default-logging
+    restart: unless-stopped
+
+  # 自动 HTTPS / WSS 反向代理与 Unity WebGL 静态宿主
+  caddy:
+    image: caddy:2.9-alpine
+    container_name: yunjian-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      YUNJIAN_DOMAIN: ${YUNJIAN_DOMAIN:?YUNJIAN_DOMAIN is required}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${WEBGL_DIST_DIR:-./webgl}:/srv/webgl:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      yunjian-city-node:
+        condition: service_healthy
+      yunjian-battle:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:2019/config/ >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *default-logging
+    restart: unless-stopped
+
+  # 轻量级每日自动存档备份与滚动清理 Sidecar
+  yunjian-backup:
+    image: alpine:3.21
+    container_name: yunjian-backup
+    environment:
+      DATA_DIR: /data/cities
+      BACKUP_DIR: /backups
+      RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_CRON: ${BACKUP_CRON:-0 4 * * *}
+    volumes:
+      - yunjian_city_data:/data/cities:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+      - ./scripts/backup_data.sh:/usr/local/bin/backup_data.sh:ro
+    command:
+      - /bin/sh
+      - -c
+      - >
+        printf '%s /bin/sh /usr/local/bin/backup_data.sh >> /proc/1/fd/1 2>&1\n' "$BACKUP_CRON" > /etc/crontabs/root &&
+        exec crond -f -l 2
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep crond >/dev/null || exit 1"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    logging: *default-logging
+    restart: unless-stopped
+
+volumes:
+  yunjian_city_data:
+  caddy_data:
+  caddy_config:
