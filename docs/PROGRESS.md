@@ -115,3 +115,19 @@ docker compose -f deploy/docker-compose.yml up --build
   - `client/Assets/Scripts/Yunjian/World/YunjianAtmosphereController.cs` & `Core/YunjianAudioAndFeedback.cs`：新增零后处理轻量化昼夜与节庆氛围循环；拆出 `Master/SFX/Ambience/UI` 四音频总线（平方曲线映射 + 静音/偏好持久化）及微风五声环境循环，并修复世界飘字 `TextMesh` 中文字体绑定。
   - `client/Assets/Scripts/Yunjian/UI/YunjianUiController.cs`、`SafeAreaFitter.cs`、`Platform/GamepadNavigationController.cs`：工具栏改横滑 `ScrollRect` 并展示建造成本角标；顶部动态统计拆入独立子 `Canvas`；完善分辨率/平台安全区变更检测与最顶层弹窗手柄焦点隔离。
   - `client/Assets/Editor/YunjianSpriteAtlasPrebuild.cs` & `WebOptimizer.cs`：新增构建期 `SpriteAtlasAsset` V2 自动合批预设与 WebGL Brotli/裁剪/包体巡检工具。
+
+
+### 2026-12-13 · 阶段十（WebGL 真机出包与实测 × 全渠道真实 SDK 验单 × 公网 HTTPS/WSS 生产加固 × 四主题/¥6破冰包/VFX音频升级 × 万局数值仿真）
+- **Unity 7 WebGL 正式出包与 Chrome 实机验收 (`client/Builds/WebGL`)**：
+  - 使用 Unity `7000.0.0a22` 完成 `YunjianArtImporter.BuildWebGLDev` 真实出包（含 `SpriteAtlas V2` 自动合批与 Burst WASM 编译，实测未压缩开发包 `101.34 MB`：`WebGL.data 59.56 MB` + `WebGL.wasm 41.40 MB`）；新增零依赖静态服 [scripts/serve_webgl.py](../scripts/serve_webgl.py)（自动补齐 `application/wasm` 与 `.br`/`.gz` 头）。
+  - 浏览器实机打开 `http://127.0.0.1:18088/` 跑通零报错登录（`POST /api/v1/auth/login 200` + `GET /api/v1/cities 200`）、WebSocket 进入「云岫仙城」实时渲染及四主题在线热切（新春招财 / 江南烟雨 / 蓬莱仙岛 / 经典道韵），并基于实机截屏当场修复登录页次按钮白底白字、新春底栏提示字深底暗字与城池列表行边距 3 项可读性缺陷。
+- **真实渠道 SDK 鉴权与权威支付验单 (`server/go/city_node` + `client/`)**：
+  - 新增 [server/go/city_node/internal/sdk/channel_sdk.go](../server/go/city_node/internal/sdk/channel_sdk.go)：接入微信 `jscode2session`、抖音 `jscode2session`、Steam `AuthenticateUserTicket`、移动端签名票据真实鉴权（`POST /api/v1/auth/channel-login`）；落地原子落盘支付订单账本（`POST/GET /api/v1/pay/orders`）与微信米大师/抖音加盐/Steam `FinalizeTxn`+DLC/AppStore+GooglePlay+TapTap 签名验单发货接口，内置 `YUNJIAN_STRICT_PAYMENT=true` 生产防绕过闸门；接入激励视频 S2S 回调与一次性 `adProof` 防重放（`POST /api/v1/ad/reward-callback`）。
+  - 客户端 [YunjianPlatformBridge.jslib](../client/Assets/Plugins/WebGL/YunjianPlatformBridge.jslib) 与 [WebMiniGamePlatformService.cs](../client/Assets/Scripts/Yunjian/Platform/WebMiniGamePlatformService.cs) 补齐 `wx.login`/`tt.login`、`createRewardedVideoAd`（严格 `res.isEnded===true` 放行）与 `requestMidasPayment`/`requestGamePayment` 异步桥接；`FairCommercePanel` 接通权威下单流程。
+- **公网生产部署加固 (`deploy/` + 双服安全中间件)**：
+  - `city_node` 与 `battle` 双服接入每 IP 令牌桶限流（429 + `Retry-After`）、`YUNJIAN_CORS_ORIGINS` 白名单、安全响应头与 `YUNJIAN_ENV=production` 强密钥启动护栏；`RegionWorldActor` 跨城商贸挂单接入 `trade_orders.json` + `.bak` 原子持久化防重启丢银两。
+  - 新增公网编排套件：[deploy/Caddyfile](../deploy/Caddyfile)（自动 HTTPS/WSS + WebGL Brotli/Gzip）、[deploy/nginx/yunjian.conf](../deploy/nginx/yunjian.conf)、[deploy/docker-compose.prod.yml](../deploy/docker-compose.prod.yml)、[deploy/.env.prod.example](../deploy/.env.prod.example)、带 SHA-256 校验与 14 天轮转的备份脚本 [deploy/scripts/backup_data.sh](../deploy/scripts/backup_data.sh) / [backup_data.ps1](../deploy/scripts/backup_data.ps1) 及 [deploy/PRODUCTION_DEPLOY_GUIDE.md](../deploy/PRODUCTION_DEPLOY_GUIDE.md)。
+- **商业化内容资产、VFX 手感音频与万局蒙特卡洛仿真**：
+  - 商城新增 **「江南烟雨城」(¥18)**、**「蓬莱云海仙岛」(¥28)** 两套全房共享整城主题包 + **「四海仙城全景主题集」8.5 折动态补齐包** + **「¥6 破冰首充纯外观礼盒」(`bundle_starter_lucky_6`)**（全项 `combatBonus == 0`）；`FairCommercePanel` 升级垂直 `ScrollRect` 展示全部商品并置顶 ¥6 破冰礼盒；因本机 OpenAI API Key 3 个 Slot 均 429 额度耗尽，已按规落盘纯功能 Codex 作图交接单至 [docs/codex-art-requests.md](codex-art-requests.md)。
+  - 客户端 `DefenseBattleRenderer` / `IsometricCameraController` / `YunjianAudioAndFeedback` 升级多段折线天雷、抛物线离火弹道、命中扩散光环、受击闪白挤压、`trauma²` 震屏与抗叠加实时微顿帧、4 路池化 ±5% 变音五声古筝/玉磬/年兽铜锣音效、战斗自适应战鼓循环与爆发闪避（Ducking）。
+  - 新增 [scripts/sim_defense_balance.py](../scripts/sim_defense_balance.py) 与 [docs/balance/monte-carlo-balance-report.md](balance/monte-carlo-balance-report.md)（10,000 局实盘基线 + 3,000 局高压探针：高压阵法极差 `6.84% <= 8%` PASS），并当场封堵仿真检出的 P0 `reinforce` 无限刷灵力冷却漏洞。
